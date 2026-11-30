@@ -1,0 +1,69 @@
+/* Ajustements du minuteur : thème commun et affichage plein écran. */
+body.timer-active .site-header {
+  background: rgba(255, 245, 247, .96);
+  border-bottom-color: #f1d4df;
+}
+body.timer-active .brand-mark {
+  background: #b94f73;
+}
+body.timer-active .back-home {
+  border-color: #f0cbd8;
+  background: #fce8ef;
+  color: #963b5d;
+}
+body.timer-active .back-home:hover {
+  border-color: #e8b6c8;
+  background: #f8dce6;
+}
+
+.timer-actions #timer-fullscreen:disabled {
+  cursor: not-allowed;
+  opacity: .5;
+}
+.timer-card:fullscreen {
+  display: flex;
+  min-height: 100vh;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  margin: 0;
+  padding: clamp(20px, 5vw, 64px);
+  border: 0;
+  border-radius: 0;
+  background: #faf8fc;
+}
+.timer-card:fullscreen .timer-settings {
+  display: none;
+}
+.timer-card:fullscreen .timer-display-wrap {
+  width: min(100%, 900px);
+}
+.timer-card:fullscreen .timer-display {
+  width: min(75vw, 68vh, 700px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+.timer-card:fullscreen .digital-display {
+  font-size: clamp(64px, 15vw, 150px);
+}
+.timer-card:fullscreen .analog-display {
+  width: min(70vw, 62vh, 620px);
+}
+.timer-card:fullscreen .analog-caption {
+  font-size: clamp(18px, 3vw, 30px);
+}
+.timer-card:fullscreen .timer-status {
+  font-size: 18px;
+}
+.timer-card:fullscreen .timer-actions .button {
+  min-height: 48px;
+  padding-inline: 18px;
+  font-size: 15px;
+}
+@media (max-width: 680px) {
+  .timer-card:fullscreen .timer-display {
+    width: min(82vw, 65vh, 580px);
+  }
+}

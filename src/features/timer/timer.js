@@ -30,6 +30,10 @@ export function initializeTimer() {
   styleLink.rel = "stylesheet";
   styleLink.href = "./src/styles/timer.css";
   document.head.append(styleLink);
+  const enhancementsLink = document.createElement("link");
+  enhancementsLink.rel = "stylesheet";
+  enhancementsLink.href = "./src/styles/timer-enhancements.css";
+  document.head.append(enhancementsLink);
 
   const featureButton = document.createElement("button");
   featureButton.className = "feature-link timer-home-link";
@@ -37,7 +41,12 @@ export function initializeTimer() {
   featureButton.dataset.view = "timer-view";
   featureButton.dataset.search = "minuteur timer compte à rebours horloge alarme bip temps";
   featureButton.innerHTML = '<span class="feature-icon" aria-hidden="true">◷</span><span><strong>Minuteur</strong><small>Gérer le temps de vos activités en classe</small></span><span class="feature-arrow" aria-hidden="true">→</span>';
-  featureNavigation.insertBefore(featureButton, document.querySelector("#search-empty"));
+  // Nouveautés reste le dernier bouton, même lorsque le minuteur est ajouté.
+  const newsButton = featureNavigation.querySelector(".news-home-link");
+  const emptyMessage = featureNavigation.querySelector("#search-empty");
+  featureNavigation.insertBefore(featureButton, newsButton || emptyMessage || null);
+  if (newsButton) featureNavigation.append(newsButton);
+  if (emptyMessage) featureNavigation.append(emptyMessage);
 
   const view = document.createElement("section");
   view.id = "timer-view";
@@ -81,16 +90,20 @@ export function initializeTimer() {
               <svg viewBox="0 0 220 220" aria-hidden="true">
                 <circle class="clock-face" cx="110" cy="110" r="99"></circle>
                 <circle class="clock-progress" cx="110" cy="110" r="99" pathLength="100"></circle>
-                <g class="clock-ticks"><path d="M110 20v12 M110 188v12 M20 110h12 M188 110h12 M46.4 46.4l8.5 8.5 M165.1 165.1l8.5 8.5 M173.6 46.4l-8.5 8.5 M54.9 165.1l-8.5 8.5"></path></g>
-                <line class="clock-hand" x1="110" y1="110" x2="110" y2="38"></line><circle class="clock-pin" cx="110" cy="110" r="5"></circle>
+                <g class="clock-ticks"><path d="M110 20v12 M110 188v12 M20 110h12 M188 110h12 M46.4 46.4l8.5 8.5 M165.1 165.1l8.5 8.5 M173.6 46.4l-8.5 8.5 M54.9 165.1l-8.5-8.5"></path></g>
+                <line class="clock-hour-hand" x1="110" y1="110" x2="110" y2="59"></line>
+                <line class="clock-minute-hand" x1="110" y1="110" x2="110" y2="39"></line>
+                <line class="clock-second-hand" x1="110" y1="119" x2="110" y2="27"></line>
+                <circle class="clock-pin" cx="110" cy="110" r="5"></circle>
               </svg>
-              <span class="analog-caption" id="analog-caption">05:00</span>
+              <span class="analog-caption" id="analog-caption">00:05:00</span>
             </div>
           </div>
           <p class="timer-status" id="timer-status" role="status" aria-live="polite">Prêt à démarrer</p>
           <div class="timer-actions">
             <button type="button" class="button button-primary" id="timer-start">Démarrer</button>
             <button type="button" class="button button-quiet" id="timer-reset">Réinitialiser</button>
+            <button type="button" class="button button-outline" id="timer-fullscreen" disabled aria-label="Afficher le minuteur en plein écran">Plein écran</button>
           </div>
         </div>
       </section>
@@ -103,19 +116,27 @@ export function initializeTimer() {
   const analog = view.querySelector("#analog-display");
   const caption = view.querySelector("#analog-caption");
   const progress = view.querySelector(".clock-progress");
-  const hand = view.querySelector(".clock-hand");
+  const hourHand = view.querySelector(".clock-hour-hand");
+  const minuteHand = view.querySelector(".clock-minute-hand");
+  const secondHand = view.querySelector(".clock-second-hand");
   const status = view.querySelector("#timer-status");
   const startButton = view.querySelector("#timer-start");
+  const fullscreenButton = view.querySelector("#timer-fullscreen");
+  const timerCard = view.querySelector(".timer-card");
   const inputs = ["#timer-hours", "#timer-minutes", "#timer-seconds"].map((selector) => view.querySelector(selector));
   const beepToggle = view.querySelector("#timer-beeps");
   const intervalInput = view.querySelector("#timer-interval");
-  let duration = 0;
-  let remaining = 0;
+  let duration = getDuration({ hours: inputs[0].value, minutes: inputs[1].value, seconds: inputs[2].value });
+  let remaining = duration;
   let deadline = 0;
   let intervalId = null;
   let running = false;
   let lastBeepAt = 0;
   let audioContext = null;
+
+  // La couleur de l’onglet reste violette, indépendamment de la couleur du bandeau.
+  const themeColor = document.querySelector('meta[name="theme-color"]');
+  if (themeColor) themeColor.content = "#7041a6";
 
   function beep(frequency = 880, length = 0.16) {
     const AudioContext = window.AudioContext || window.webkitAudioContext;
@@ -146,6 +167,11 @@ export function initializeTimer() {
     const ratio = duration ? safeRemaining / duration : 1;
     const color = getTimerColor(ratio);
     const formatted = formatTime(safeRemaining);
+    const totalSeconds = Math.ceil(safeRemaining / 1000);
+    const seconds = totalSeconds % 60;
+    const totalMinutes = Math.floor(totalSeconds / 60);
+    const minutes = totalMinutes % 60;
+    const hours = Math.floor(totalMinutes / 60);
     display.dataset.color = color;
     display.className = `timer-display is-${color}${running ? " is-running" : ""}`;
     digital.textContent = formatted;
@@ -153,10 +179,17 @@ export function initializeTimer() {
     caption.textContent = formatted;
     analog.setAttribute("aria-label", `Horloge analogique, ${formatted} restantes`);
     progress.style.strokeDashoffset = String(100 * (1 - ratio));
-    hand.style.transform = `rotate(${ratio * 360}deg)`;
-    if (safeRemaining === 0 && duration > 0) {
-      display.classList.add("is-finished");
-    }
+
+    // Les aiguilles indiquent le temps restant comme une horloge classique :
+    // elles avancent dans le sens antihoraire et convergent toutes vers 12 h.
+    const secondAngle = (seconds / 60) * 360;
+    const minuteAngle = ((minutes * 60 + seconds) / 3600) * 360;
+    const hourAngle = (((hours % 12) * 3600 + minutes * 60 + seconds) / 43200) * 360;
+    secondHand.style.transform = `rotate(${secondAngle}deg)`;
+    minuteHand.style.transform = `rotate(${minuteAngle}deg)`;
+    hourHand.style.transform = `rotate(${hourAngle}deg)`;
+    if (safeRemaining === 0 && duration > 0) display.classList.add("is-finished");
+    fullscreenButton.disabled = !duration || !document.fullscreenEnabled;
   }
 
   function finish() {
@@ -202,6 +235,23 @@ export function initializeTimer() {
   }
 
   beepToggle.addEventListener("change", () => { intervalInput.disabled = !beepToggle.checked; });
+
+  fullscreenButton.addEventListener("click", async () => {
+    try {
+      if (document.fullscreenElement === timerCard) {
+        await document.exitFullscreen();
+      } else if (timerCard.requestFullscreen) {
+        await timerCard.requestFullscreen();
+      }
+    } catch {
+      status.textContent = "Le plein écran n’est pas disponible dans ce navigateur.";
+    }
+  });
+  document.addEventListener("fullscreenchange", () => {
+    const isFullscreen = document.fullscreenElement === timerCard;
+    fullscreenButton.textContent = isFullscreen ? "Quitter le plein écran" : "Plein écran";
+    fullscreenButton.setAttribute("aria-label", isFullscreen ? "Quitter le plein écran" : "Afficher le minuteur en plein écran");
+  });
 
   startButton.addEventListener("click", () => {
     if (running) {
@@ -256,6 +306,8 @@ export function initializeTimer() {
       input.value = String(Math.min(max, Math.max(0, Number.isFinite(value) ? Math.floor(value) : 0)));
       duration = getDuration({ hours: inputs[0].value, minutes: inputs[1].value, seconds: inputs[2].value });
       remaining = duration;
+      startButton.textContent = "Démarrer";
+      status.textContent = duration ? "Prêt à démarrer" : "Choisissez une durée supérieure à zéro.";
       render();
     });
   }
