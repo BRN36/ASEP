@@ -90,7 +90,7 @@ export function initializeTimer() {
               <svg viewBox="0 0 220 220" aria-hidden="true">
                 <circle class="clock-face" cx="110" cy="110" r="99"></circle>
                 <circle class="clock-progress" cx="110" cy="110" r="99" pathLength="100"></circle>
-                <g class="clock-ticks"><path d="M110 20v12 M110 188v12 M20 110h12 M188 110h12 M46.4 46.4l8.5 8.5 M165.1 165.1l8.5 8.5 M173.6 46.4l-8.5 8.5 M54.9 165.1l-8.5-8.5"></path></g>
+                <g class="clock-ticks"></g>
                 <line class="clock-hour-hand" x1="110" y1="110" x2="110" y2="59"></line>
                 <line class="clock-minute-hand" x1="110" y1="110" x2="110" y2="39"></line>
                 <line class="clock-second-hand" x1="110" y1="119" x2="110" y2="27"></line>
@@ -119,6 +119,7 @@ export function initializeTimer() {
   const hourHand = view.querySelector(".clock-hour-hand");
   const minuteHand = view.querySelector(".clock-minute-hand");
   const secondHand = view.querySelector(".clock-second-hand");
+  const hands = [hourHand, minuteHand, secondHand];
   const status = view.querySelector("#timer-status");
   const startButton = view.querySelector("#timer-start");
   const fullscreenButton = view.querySelector("#timer-fullscreen");
@@ -134,6 +135,25 @@ export function initializeTimer() {
   let running = false;
   let lastBeepAt = 0;
   let audioContext = null;
+  let firstHandRender = true;
+
+  // Génère les 60 graduations à partir des coordonnées exactes du cadran.
+  // Les grandes graduations, dont celle de 35 minutes, suivent ainsi la même géométrie.
+  const tickGroup = view.querySelector(".clock-ticks");
+  const svgNamespace = "http://www.w3.org/2000/svg";
+  for (let tick = 0; tick < 60; tick += 1) {
+    const angle = (tick * 6 * Math.PI) / 180;
+    const major = tick % 5 === 0;
+    const outerRadius = 91;
+    const innerRadius = major ? 78 : 85;
+    const line = document.createElementNS(svgNamespace, "line");
+    line.setAttribute("x1", String(110 + Math.sin(angle) * outerRadius));
+    line.setAttribute("y1", String(110 - Math.cos(angle) * outerRadius));
+    line.setAttribute("x2", String(110 + Math.sin(angle) * innerRadius));
+    line.setAttribute("y2", String(110 - Math.cos(angle) * innerRadius));
+    if (major) line.classList.add("clock-major-tick");
+    tickGroup.append(line);
+  }
 
   // La couleur de l’onglet reste violette, indépendamment de la couleur du bandeau.
   const themeColor = document.querySelector('meta[name="theme-color"]');
@@ -165,10 +185,10 @@ export function initializeTimer() {
 
   function render() {
     const safeRemaining = Math.max(0, remaining);
+    const elapsed = Math.max(0, duration - safeRemaining);
     const ratio = duration ? safeRemaining / duration : 1;
     const color = getTimerColor(ratio);
     const formatted = formatTime(safeRemaining);
-    const remainingSeconds = Math.ceil(safeRemaining / 1000);
     display.dataset.color = color;
     display.className = `timer-display is-${color}${running ? " is-running" : ""}`;
     digital.textContent = formatted;
@@ -177,15 +197,24 @@ export function initializeTimer() {
     analog.setAttribute("aria-label", `Horloge analogique, ${formatted} restantes`);
     progress.style.strokeDashoffset = String(100 * (1 - ratio));
 
-    // Une horloge de compte à rebours démarre sur la durée configurée :
-    // à 5 minutes, l'aiguille des minutes pointe sur le repère 5, puis
-    // recule progressivement vers 12 h à mesure que le temps s'écoule.
-    const secondAngle = (remainingSeconds % 60) * 6;
-    const minuteAngle = ((remainingSeconds % 3600) / 60) * 6;
-    const hourAngle = ((remainingSeconds % 43200) / 3600) * 30;
+    // Les angles restent continus pendant le décompte : on soustrait le temps
+    // écoulé à la position initiale au lieu de faire un modulo qui provoque
+    // un tour complet visible à chaque passage de 12 h / 60 min / 60 s.
+    const secondAngle = (duration / 60000) * 360 - (elapsed / 60000) * 360;
+    const minuteAngle = (duration / 3600000) * 360 - (elapsed / 3600000) * 360;
+    const hourAngle = (duration / 43200000) * 360 - (elapsed / 43200000) * 360;
+
+    if (firstHandRender) {
+      for (const hand of hands) hand.style.transition = "none";
+    }
     secondHand.style.transform = `rotate(${secondAngle}deg)`;
     minuteHand.style.transform = `rotate(${minuteAngle}deg)`;
     hourHand.style.transform = `rotate(${hourAngle}deg)`;
+    if (firstHandRender) {
+      firstHandRender = false;
+      requestAnimationFrame(() => hands.forEach((hand) => { hand.style.transition = ""; }));
+    }
+
     if (safeRemaining === 0 && duration > 0) display.classList.add("is-finished");
     fullscreenButton.disabled = !duration || !document.fullscreenEnabled;
   }
