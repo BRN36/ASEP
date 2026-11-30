@@ -38,6 +38,7 @@ export function initializeNavigation() {
   const viewPaths = {
     "home-view": "#accueil",
     "calculator-view": "#bareme",
+    "timer-view": "#minuteur",
     "news-view": "#nouveautés",
   };
   const pathViews = Object.fromEntries(Object.entries(viewPaths).map(([viewId, path]) => [path, viewId]));
@@ -48,6 +49,7 @@ export function initializeNavigation() {
     for (const view of views) view.hidden = view.id !== viewId;
     document.body.classList.toggle("calculator-active", viewId === "calculator-view");
     document.body.classList.toggle("news-active", viewId === "news-view");
+    document.body.classList.toggle("timer-active", viewId === "timer-view");
     if (footerNote) footerNote.hidden = viewId !== "calculator-view";
 
     if (updateHistory) {

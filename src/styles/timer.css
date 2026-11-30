@@ -1,0 +1,61 @@
+/* Minuteur : styles isolés pour ne pas modifier la palette des autres outils. */
+.timer-home-link { border-color: #7041a6; background: #7041a6; }
+.timer-home-link:hover { border-color: #593187; background: #593187; }
+.timer-page { max-width: 820px; margin: 20px auto 54px; }
+.timer-heading { padding-top: 30px; }
+.timer-heading .eyebrow { color: #7041a6; }
+.timer-card { display: grid; grid-template-columns: minmax(230px, .8fr) minmax(280px, 1.2fr); gap: 30px; margin-top: 22px; padding: clamp(20px, 4vw, 32px); border: 1px solid #e8e0ef; border-radius: 16px; background: #fff; box-shadow: 0 8px 30px rgba(48, 32, 63, .06); }
+.timer-settings { display: flex; flex-direction: column; gap: 23px; }
+.timer-settings fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.timer-settings legend { margin-bottom: 10px; color: #544c5b; font-size: 12px; font-weight: 700; }
+.timer-mode-options { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; padding: 4px; border: 1px solid #e9e3ed; border-radius: 9px; background: #f8f6fa; }
+.timer-mode-button { min-height: 36px; border: 0; border-radius: 6px; background: transparent; color: #655b6e; cursor: pointer; font: inherit; font-size: 12px; }
+.timer-mode-button.is-selected { background: #7041a6; color: #fff; box-shadow: 0 2px 6px rgba(54, 35, 75, .16); }
+.timer-mode-button:disabled { cursor: not-allowed; opacity: .7; }
+.timer-duration { display: flex; align-items: end; gap: 8px; }
+.timer-duration legend { width: 100%; }
+.timer-duration label { display: grid; flex: 1; gap: 6px; color: #756d7c; font-size: 10px; text-align: center; }
+.timer-duration input { width: 100%; min-width: 0; height: 45px; padding: 0 5px; border: 1px solid #e4dce9; border-radius: 8px; background: #fff; color: #30243b; font: inherit; font-size: 20px; font-weight: 700; text-align: center; }
+.timer-duration input:disabled { background: #f6f4f7; color: #8d8792; }
+.duration-separator { padding-bottom: 10px; color: #94899c; font-size: 17px; }
+.timer-options { display: grid; gap: 12px; padding-top: 18px; border-top: 1px solid #eee9f1; }
+.timer-check { display: flex; align-items: center; gap: 9px; color: #534b5a; font-size: 12px; cursor: pointer; }
+.timer-check input { width: 16px; height: 16px; accent-color: #7041a6; }
+.timer-interval { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 5px 10px; padding-left: 25px; color: #655d6b; font-size: 11px; }
+.timer-interval span { color: #8a8390; }
+.timer-interval input { grid-column: 1 / -1; width: 100%; height: 36px; padding: 0 10px; border: 1px solid #e4dce9; border-radius: 7px; color: #30243b; font: inherit; }
+.timer-interval input:disabled { background: #f6f4f7; color: #aaa4af; }
+.timer-display-wrap { display: flex; min-width: 0; flex-direction: column; align-items: center; justify-content: center; }
+.timer-display { display: grid; width: min(100%, 340px); aspect-ratio: 1.65; place-items: center; overflow: hidden; border: 1px solid rgba(255,255,255,.7); border-radius: 15px; color: #183a2b; transition: background-color .35s ease, color .35s ease; }
+.timer-display.is-green { background: #bde8cc; }
+.timer-display.is-yellow { background: #ffe79a; color: #51400e; }
+.timer-display.is-orange { background: #ffc184; color: #542f12; }
+.timer-display.is-red { background: #f1a4a4; color: #571c1c; }
+.timer-display.is-finished { animation: timer-pulse 1s ease-in-out infinite alternate; }
+.digital-display { font-variant-numeric: tabular-nums; font-size: clamp(36px, 7vw, 56px); font-weight: 750; letter-spacing: .035em; }
+.analog-display { display: flex; width: min(74%, 230px); flex-direction: column; align-items: center; gap: 7px; }
+.analog-display[hidden], .digital-display[hidden] { display: none; }
+.analog-display svg { display: block; width: 100%; overflow: visible; }
+.clock-face { fill: rgba(255,255,255,.30); stroke: rgba(56,44,28,.32); stroke-width: 2; }
+.clock-progress { fill: none; stroke: rgba(60,47,32,.72); stroke-width: 5; stroke-linecap: round; transform: rotate(-90deg); transform-origin: 110px 110px; transition: stroke-dashoffset .2s linear; }
+.clock-ticks { fill: none; stroke: rgba(60,47,32,.55); stroke-width: 3; stroke-linecap: round; }
+.clock-hand { stroke: currentColor; stroke-width: 4; stroke-linecap: round; transform-origin: 110px 110px; transition: transform .2s linear; }
+.clock-pin { fill: currentColor; }
+.analog-caption { font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.timer-status { min-height: 20px; margin: 12px 0 0; color: #6d6275; font-size: 12px; text-align: center; }
+.timer-actions { display: flex; justify-content: center; gap: 10px; margin-top: 10px; }
+.timer-note { margin: 14px 0; color: #887e91; font-size: 11px; line-height: 1.6; text-align: center; }
+body.timer-active { background: #faf8fc; }
+body.timer-active .brand-mark { background: #7041a6; }
+body.timer-active .site-header { background: rgba(250, 248, 252, .96); }
+body.timer-active .search-wrap { border-color: #ded2e9; color: #7041a6; }
+body.timer-active .feature-link:focus-visible, body.timer-active .back-home:focus-visible, body.timer-active .button:focus-visible { outline-color: rgba(112, 65, 166, .35); }
+@keyframes timer-pulse { to { filter: brightness(.92); } }
+@media (max-width: 680px) {
+  .timer-card { grid-template-columns: 1fr; gap: 25px; }
+  .timer-display { width: min(100%, 390px); aspect-ratio: 1.8; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .timer-display, .clock-progress, .clock-hand { transition: none; }
+  .timer-display.is-finished { animation: none; }
+}
