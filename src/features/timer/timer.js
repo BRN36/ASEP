@@ -57,8 +57,8 @@ export function initializeTimer() {
       <button class="back-home" type="button" data-view="home-view"><span aria-hidden="true">←</span> Retour à l’accueil</button>
       <header class="intro timer-heading">
         <p class="eyebrow">GESTION DU TEMPS</p>
-        <h1 id="timer-title" tabindex="-1">Le minuteur</h1>
-        <p class="intro-copy">Un compte à rebours visuel et sonore pour rythmer les activités de la classe.</p>
+        <h1 id="timer-title" tabindex="-1">Minuteur</h1>
+        <p class="intro-copy">Compte à rebours visuel et sonore.</p>
       </header>
       <section class="timer-card" aria-label="Réglages et affichage du minuteur">
         <div class="timer-settings">
