@@ -123,6 +123,7 @@ export function initializeTimer() {
   const startButton = view.querySelector("#timer-start");
   const fullscreenButton = view.querySelector("#timer-fullscreen");
   const timerCard = view.querySelector(".timer-card");
+  timerCard.dataset.mode = "digital";
   const inputs = ["#timer-hours", "#timer-minutes", "#timer-seconds"].map((selector) => view.querySelector(selector));
   const beepToggle = view.querySelector("#timer-beeps");
   const intervalInput = view.querySelector("#timer-interval");
@@ -167,11 +168,7 @@ export function initializeTimer() {
     const ratio = duration ? safeRemaining / duration : 1;
     const color = getTimerColor(ratio);
     const formatted = formatTime(safeRemaining);
-    const totalSeconds = Math.ceil(safeRemaining / 1000);
-    const seconds = totalSeconds % 60;
-    const totalMinutes = Math.floor(totalSeconds / 60);
-    const minutes = totalMinutes % 60;
-    const hours = Math.floor(totalMinutes / 60);
+    const remainingSeconds = Math.ceil(safeRemaining / 1000);
     display.dataset.color = color;
     display.className = `timer-display is-${color}${running ? " is-running" : ""}`;
     digital.textContent = formatted;
@@ -180,11 +177,10 @@ export function initializeTimer() {
     analog.setAttribute("aria-label", `Horloge analogique, ${formatted} restantes`);
     progress.style.strokeDashoffset = String(100 * (1 - ratio));
 
-    // Les aiguilles indiquent le temps restant comme une horloge classique :
-    // elles avancent dans le sens antihoraire et convergent toutes vers 12 h.
-    const secondAngle = (seconds / 60) * 360;
-    const minuteAngle = ((minutes * 60 + seconds) / 3600) * 360;
-    const hourAngle = (((hours % 12) * 3600 + minutes * 60 + seconds) / 43200) * 360;
+    // Mouvement régulier de compte à rebours : les trois aiguilles convergent vers 12 h.
+    const secondAngle = -((remainingSeconds % 60) / 60) * 360;
+    const minuteAngle = -((remainingSeconds % 3600) / 3600) * 360;
+    const hourAngle = -((remainingSeconds % 43200) / 43200) * 360;
     secondHand.style.transform = `rotate(${secondAngle}deg)`;
     minuteHand.style.transform = `rotate(${minuteAngle}deg)`;
     hourHand.style.transform = `rotate(${hourAngle}deg)`;
@@ -224,6 +220,7 @@ export function initializeTimer() {
   for (const modeButton of view.querySelectorAll(".timer-mode-button")) {
     modeButton.addEventListener("click", () => {
       const analogMode = modeButton.dataset.mode === "analog";
+      timerCard.dataset.mode = analogMode ? "analog" : "digital";
       digital.hidden = analogMode;
       analog.hidden = !analogMode;
       for (const button of view.querySelectorAll(".timer-mode-button")) {
