@@ -177,10 +177,12 @@ export function initializeTimer() {
     analog.setAttribute("aria-label", `Horloge analogique, ${formatted} restantes`);
     progress.style.strokeDashoffset = String(100 * (1 - ratio));
 
-    // Mouvement régulier de compte à rebours : les trois aiguilles convergent vers 12 h.
-    const secondAngle = -((remainingSeconds % 60) / 60) * 360;
-    const minuteAngle = -((remainingSeconds % 3600) / 3600) * 360;
-    const hourAngle = -((remainingSeconds % 43200) / 43200) * 360;
+    // Une horloge de compte à rebours démarre sur la durée configurée :
+    // à 5 minutes, l'aiguille des minutes pointe sur le repère 5, puis
+    // recule progressivement vers 12 h à mesure que le temps s'écoule.
+    const secondAngle = (remainingSeconds % 60) * 6;
+    const minuteAngle = ((remainingSeconds % 3600) / 60) * 6;
+    const hourAngle = ((remainingSeconds % 43200) / 3600) * 30;
     secondHand.style.transform = `rotate(${secondAngle}deg)`;
     minuteHand.style.transform = `rotate(${minuteAngle}deg)`;
     hourHand.style.transform = `rotate(${hourAngle}deg)`;
