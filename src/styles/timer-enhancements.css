@@ -1,4 +1,4 @@
-/* Ajustements du minuteur : thème commun et affichage plein écran. */
+/* Ajustements du minuteur : thème commun, plein écran et aiguilles lisibles. */
 body.timer-active .site-header {
   background: rgba(255, 245, 247, .96);
   border-bottom-color: #f1d4df;
@@ -14,6 +14,36 @@ body.timer-active .back-home {
 body.timer-active .back-home:hover {
   border-color: #e8b6c8;
   background: #f8dce6;
+}
+
+/* Les aiguilles ont des classes distinctes : donner explicitement un trait SVG
+   évite qu'elles deviennent invisibles (les lignes SVG sont sans contour par défaut). */
+.timer-display .clock-hour-hand,
+.timer-display .clock-minute-hand,
+.timer-display .clock-second-hand {
+  display: block;
+  fill: none;
+  stroke-linecap: round;
+  transform-box: view-box;
+  transform-origin: 110px 110px;
+  transition: transform .2s linear;
+}
+.timer-display .clock-hour-hand {
+  stroke: #24352e;
+  stroke-width: 7;
+}
+.timer-display .clock-minute-hand {
+  stroke: #344a40;
+  stroke-width: 5;
+}
+.timer-display .clock-second-hand {
+  stroke: #963b5d;
+  stroke-width: 2.5;
+}
+.timer-display .clock-pin {
+  fill: #24352e;
+  stroke: #fff;
+  stroke-width: 1.5;
 }
 
 .timer-actions #timer-fullscreen:disabled {
@@ -44,9 +74,7 @@ body.timer-active .back-home:hover {
   flex: 1;
   justify-content: center;
 }
-.timer-card:fullscreen .timer-status {
-  display: none;
-}
+.timer-card:fullscreen .timer-status,
 .timer-card:fullscreen .analog-caption {
   display: none;
 }
@@ -79,5 +107,12 @@ body.timer-active .back-home:hover {
   }
   .timer-card:fullscreen[data-mode="digital"] .digital-display {
     font-size: clamp(48px, 18vw, 160px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .timer-display .clock-hour-hand,
+  .timer-display .clock-minute-hand,
+  .timer-display .clock-second-hand {
+    transition: none;
   }
 }
